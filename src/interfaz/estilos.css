@@ -1,0 +1,117 @@
+/* Estilos de la interfaz. Los colores vienen del tema activo (variables --*). */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Evita recargar la página al deslizar, zoom y selección de texto */
+  overscroll-behavior: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#app {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding-top: env(safe-area-inset-top);
+}
+
+/* ---- Zona de juego: tablero + panel ---- */
+#zona-juego {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 12px 12px 0;
+}
+
+#marco { position: relative; display: flex; }
+
+#tablero {
+  display: block;
+  border: 1px solid var(--borde);
+}
+
+#panel {
+  border: 1px solid var(--borde);
+  border-left: none;
+  width: calc(var(--celda) * 4.2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: calc(var(--celda) * 0.5);
+  gap: calc(var(--celda) * 0.25);
+  font-size: calc(var(--celda) * 0.62);
+  text-align: center;
+}
+
+.etiqueta { color: var(--texto); }
+.valor { font-weight: 500; font-size: 1.1em; margin-bottom: calc(var(--celda) * 0.4); }
+#siguiente { display: block; margin-top: calc(var(--celda) * 0.15); }
+
+/* ---- Capas superpuestas (fin de partida; luego pausa y menú) ---- */
+.capa {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: color-mix(in srgb, var(--fondo) 85%, transparent);
+  font-size: 22px;
+  text-align: center;
+}
+.capa.oculta { display: none; }
+.capa button {
+  font: inherit;
+  font-size: 18px;
+  color: var(--fondo);
+  background: var(--tinta);
+  border: none;
+  padding: 10px 26px;
+}
+
+/* ---- Controles ---- */
+#controles {
+  flex: 0 0 auto;
+  height: clamp(170px, 27dvh, 260px);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: 1fr 1.3fr;
+  padding: 0 8px;
+}
+
+.boton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  color: var(--tinta);
+  touch-action: none;
+}
+.boton svg { width: min(56px, 14vw); height: min(56px, 14vw); transition: transform 60ms; }
+.boton.presionado svg { transform: scale(0.85); opacity: 0.7; }
+
+/* Ubicación de cada botón (como la referencia): caída instantánea separada arriba a la derecha */
+[data-control="caer"]      { grid-column: 4; grid-row: 1; }
+[data-control="izquierda"] { grid-column: 1; grid-row: 2; }
+[data-control="derecha"]   { grid-column: 2; grid-row: 2; }
+[data-control="girar"]     { grid-column: 3; grid-row: 2; }
+[data-control="bajar"]     { grid-column: 4; grid-row: 2; }
+
+/* ---- Barra inferior (libre; contenido por decidir) ---- */
+#barra {
+  flex: 0 0 auto;
+  height: calc(40px + env(safe-area-inset-bottom));
+  background: var(--barra);
+  border-top: 1px solid var(--borde);
+}

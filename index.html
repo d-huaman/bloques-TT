@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Bloques</title>
+  <link rel="stylesheet" href="src/interfaz/estilos.css">
+</head>
+<body>
+  <div id="app">
+    <main id="zona-juego">
+      <div id="marco">
+        <canvas id="tablero"></canvas>
+        <aside id="panel">
+          <span class="etiqueta">Puntos</span>
+          <span class="valor" id="valor-puntos">0</span>
+          <span class="etiqueta">Líneas</span>
+          <span class="valor" id="valor-lineas">0</span>
+          <span class="etiqueta">Sig.</span>
+          <canvas id="siguiente"></canvas>
+        </aside>
+
+        <div id="capa-fin" class="capa oculta">
+          <p>Fin de la partida</p>
+          <p id="fin-puntos"></p>
+          <button id="btn-reiniciar">Jugar de nuevo</button>
+        </div>
+      </div>
+    </main>
+
+    <nav id="controles">
+      <button class="boton" data-control="caer" aria-label="Caída instantánea"></button>
+      <button class="boton" data-control="izquierda" aria-label="Mover a la izquierda"></button>
+      <button class="boton" data-control="derecha" aria-label="Mover a la derecha"></button>
+      <button class="boton" data-control="girar" aria-label="Girar"></button>
+      <button class="boton" data-control="bajar" aria-label="Bajar"></button>
+    </nav>
+
+    <footer id="barra"></footer>
+  </div>
+
+  <!-- Orden de carga: configuración → lógica → temas → interfaz → controles → main -->
+  <script src="src/config.js"></script>
+  <script src="src/logica/piezas.js"></script>
+  <script src="src/logica/tablero.js"></script>
+  <script src="src/logica/puntaje.js"></script>
+  <script src="src/logica/juego.js"></script>
+  <script src="src/temas/azul.js"></script>
+  <script src="src/temas/gris.js"></script>
+  <script src="src/interfaz/iconos.js"></script>
+  <script src="src/interfaz/dibujo.js"></script>
+  <script src="src/interfaz/panel.js"></script>
+  <script src="src/controles/repeticion.js"></script>
+  <script src="src/controles/botones.js"></script>
+  <script src="src/controles/teclado.js"></script>
+  <script src="src/main.js"></script>
+</body>
+</html>
