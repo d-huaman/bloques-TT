@@ -4,6 +4,10 @@ B.controles = B.controles || {};
 
 B.controles.botones = (function () {
   const activos = new Map(); // pointerId → función para detener
+  let enEdicion = null;      // si hay función, los toques no juegan: se le entrega el botón tocado
+
+  // Modo edición (distribución.js): pasa una función para recibir los toques, o null para volver a jugar.
+  function alTocarEnEdicion(funcion) { enEdicion = funcion; }
 
   function soltar(evento, boton) {
     const detener = activos.get(evento.pointerId);
@@ -19,6 +23,7 @@ B.controles.botones = (function () {
 
       boton.addEventListener("pointerdown", (evento) => {
         evento.preventDefault();
+        if (enEdicion) { enEdicion(control); return; }
         boton.setPointerCapture(evento.pointerId);
         boton.classList.add("presionado");
         const accion = B.config.controles.botones[control];
@@ -31,5 +36,5 @@ B.controles.botones = (function () {
     });
   }
 
-  return { conectar };
+  return { conectar, alTocarEnEdicion };
 })();

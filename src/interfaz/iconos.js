@@ -16,12 +16,12 @@ B.iconos = (function () {
       `<path d="M36.2 20.6 A13 13 0 1 1 19.55 12.78" ${trazo} stroke-width="7"/>` +
       `<polygon points="28,9.7 17.2,6.2 21.9,19.4" fill="currentColor"/>`
     ),
-    // Doble chevrón hacia abajo (bajar)
+    // Doble chevrón hacia abajo (hoy: caída instantánea; la acción se define en config.js)
     bajar: svg(
       `<polyline points="11,9 24,21 37,9" ${trazo} stroke-width="6.5"/>` +
       `<polyline points="11,24 24,36 37,24" ${trazo} stroke-width="6.5"/>`
     ),
-    // Flecha hacia abajo (caída instantánea)
+    // Flecha hacia abajo (hoy: bajar una fila; la acción se define en config.js)
     caer: svg(
       `<rect x="19" y="5" width="10" height="19" fill="currentColor"/>` +
       `<polygon points="8,22 40,22 24,42" fill="currentColor"/>`

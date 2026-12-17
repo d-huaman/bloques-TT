@@ -23,6 +23,11 @@ B.config = {
     velocidadMinima: 80,   // ms por fila; no baja de aquí
   },
 
+  // Modo contrarreloj: velocidad constante (la del nivel 1) y cuenta regresiva.
+  contrarreloj: {
+    duraciones: [3, 5], // minutos que se pueden elegir
+  },
+
   // Solo se puntúa por líneas completadas.
   puntaje: {
     lineas: { 1: 100, 2: 400, 3: 700, 4: 1400 }, // se multiplica por el nivel
@@ -37,17 +42,32 @@ B.config = {
     prefijoClave: "bloques.ranking.",
   },
 
+  // Ajustes que se recuerdan en el celular (tema, fantasma, distribución de botones).
+  ajustes: {
+    prefijoClave: "bloques.ajustes.",
+  },
+
   controles: {
+    // Lugar de cada botón en la cuadrícula de controles: [columna, fila]. Es la distribución
+    // por defecto; el jugador puede intercambiar botones desde el menú ("Botones").
+    posiciones: {
+      caer: [4, 1],      // ↓ separado, arriba a la derecha
+      izquierda: [1, 2],
+      derecha: [2, 2],
+      girar: [3, 2],
+      bajar: [4, 2],     // ⌄⌄
+    },
     retardoRepeticion: 170,   // ms antes de empezar a repetir al mantener presionado
     intervaloRepeticion: 50,  // ms entre repeticiones (mover)
     intervaloBajada: 40,      // ms entre repeticiones (bajar)
     // Acción de cada botón. Para intercambiar botones, cambia solo esta lista.
+    // Los nombres son los de los íconos: "bajar" = doble chevrón ⌄⌄, "caer" = flecha ↓ (separada).
     botones: {
       izquierda: "moverIzquierda",
       derecha: "moverDerecha",
       girar: "girar",
-      bajar: "bajar",
-      caer: "caidaInstantanea",
+      bajar: "caidaInstantanea", // ⌄⌄ caída instantánea
+      caer: "bajar",             // ↓ bajar una fila (repite al mantener presionado)
     },
   },
 };

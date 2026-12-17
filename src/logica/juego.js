@@ -10,12 +10,14 @@ B.juego = (function () {
   let e; // estado actual
   let fantasma = B.config.fantasma; // se conserva al reiniciar la partida
 
-  function nueva() {
+  // Empieza una partida nueva. modo: clave de B.modos ("clasico" | "contrarreloj");
+  // duracion: minutos, solo en contrarreloj. El modo define el tiempo y la velocidad (src/modos/).
+  function nueva(modo = "clasico", duracion = null) {
     const { columnas, filas } = B.config.tablero;
     const siguienteDeBolsa = P.crearBolsa();
     e = {
-      modo: "clasico",   // clave del ranking (etapa 3: también contrarreloj)
-      duracion: null,    // minutos, solo en contrarreloj
+      modo,              // también es la clave del ranking
+      duracion,          // minutos, solo en contrarreloj
       grilla: T.crear(columnas, filas),
       bolsa: siguienteDeBolsa,
       pieza: null,
@@ -23,7 +25,9 @@ B.juego = (function () {
       puntos: 0,
       lineas: 0,
       nivel: 1,
+      tiempoRestante: null, // ms de cuenta regresiva (solo contrarreloj)
       terminado: false,
+      motivoFin: null,   // "lleno" | "tiempo"
       pausado: false,
       fantasma,
       acumulado: 0,      // ms acumulados para la gravedad
@@ -31,8 +35,15 @@ B.juego = (function () {
       tiempoSuelo: 0,    // ms que la pieza lleva apoyada antes de fijarse
       reinicios: 0,      // veces que se reinició la espera con esta pieza
     };
+    B.modos[modo].iniciar(e, duracion);
     sacarPieza();
     return e;
+  }
+
+  // La partida termina porque el tablero se llenó.
+  function terminarLleno() {
+    e.terminado = true;
+    e.motivoFin = "lleno";
   }
 
   function sacarPieza() {
@@ -40,7 +51,7 @@ B.juego = (function () {
     e.siguiente = e.bolsa();
     e.tiempoSuelo = 0;
     e.reinicios = 0;
-    if (!T.cabe(e.grilla, e.pieza.forma, e.pieza.x, e.pieza.y)) e.terminado = true;
+    if (!T.cabe(e.grilla, e.pieza.forma, e.pieza.x, e.pieza.y)) terminarLleno();
   }
 
   function intentarMover(dx, dy) {
@@ -68,7 +79,7 @@ B.juego = (function () {
   }
 
   function fijarPieza() {
-    if (!T.fijar(e.grilla, e.pieza)) { e.terminado = true; return; }
+    if (!T.fijar(e.grilla, e.pieza)) { terminarLleno(); return; }
     const borradas = T.borrarLineas(e.grilla);
     if (borradas) {
       e.lineas += borradas;
@@ -118,27 +129,23 @@ B.juego = (function () {
   function pausar() { if (e && !e.terminado) e.pausado = true; }
   function continuar() { if (e) e.pausado = false; }
   function alternarPausa() { if (e && e.pausado) continuar(); else pausar(); }
-  function alternarFantasma() {
-    fantasma = !fantasma;
+  function ponerFantasma(valor) {
+    fantasma = valor;
     if (e) e.fantasma = fantasma;
   }
-
-  // Nivel según el tiempo jugado (modo clásico).
-  function nivelPorTiempo() {
-    return 1 + Math.floor(e.tiempoJuego / (B.config.clasico.segundosPorNivel * 1000));
+  // Devuelve el valor nuevo, para que quien llama pueda guardarlo.
+  function alternarFantasma() {
+    ponerFantasma(!fantasma);
+    return fantasma;
   }
 
-  // Milisegundos por fila según el nivel actual: cada nivel multiplica por factorVelocidad.
-  function intervaloGravedad() {
-    const c = B.config.clasico;
-    return Math.max(c.velocidadMinima, B.config.velocidadInicial * Math.pow(c.factorVelocidad, e.nivel - 1));
-  }
-
-  // Avanza el tiempo del juego (nivel, gravedad y retardo de fijado).
+  // Avanza el tiempo del juego: el modo (nivel o cuenta regresiva), la gravedad y el retardo de fijado.
   function actualizar(ms) {
     if (!e || e.terminado || e.pausado) return;
     e.tiempoJuego += ms;
-    e.nivel = nivelPorTiempo();
+    const modo = B.modos[e.modo];
+    modo.avanzar(e, ms);
+    if (e.terminado) return; // se acabó el tiempo
 
     // Apoyada: espera el retardo (se reinicia al moverla o girarla) y se fija.
     if (enSuelo()) {
@@ -150,7 +157,7 @@ B.juego = (function () {
 
     e.tiempoSuelo = 0;
     e.acumulado += ms;
-    const intervalo = intervaloGravedad();
+    const intervalo = modo.intervalo(e);
     while (e.acumulado >= intervalo && !e.terminado) {
       e.acumulado -= intervalo;
       if (!intentarMover(0, 1)) { e.acumulado = 0; break; }
@@ -159,6 +166,6 @@ B.juego = (function () {
 
   return {
     nueva, ejecutar, actualizar, estado: () => e,
-    pausar, continuar, alternarPausa, alternarFantasma,
+    pausar, continuar, alternarPausa, ponerFantasma, alternarFantasma,
   };
 })();

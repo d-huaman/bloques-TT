@@ -1,4 +1,4 @@
-// Panel lateral (puntos, nivel, líneas, interruptores) y capas de pausa y fin de partida.
+// Panel lateral (puntos, nivel o tiempo, líneas, interruptores) y capas de pausa y fin de partida.
 window.B = window.B || {};
 
 B.panel = (function () {
@@ -8,11 +8,14 @@ B.panel = (function () {
   function preparar() {
     el = {
       puntos: document.getElementById("valor-puntos"),
+      etiquetaNivel: document.getElementById("etiqueta-nivel"),
       nivel: document.getElementById("valor-nivel"),
       lineas: document.getElementById("valor-lineas"),
       btnFantasma: document.getElementById("btn-fantasma"),
       capaPausa: document.getElementById("capa-pausa"),
       capaFin: document.getElementById("capa-fin"),
+      finTitulo: document.getElementById("fin-titulo"),
+      finModo: document.getElementById("fin-modo"),
       finPuntos: document.getElementById("fin-puntos"),
       finMensaje: document.getElementById("fin-mensaje"),
       finRanking: document.getElementById("fin-ranking"),
@@ -27,27 +30,28 @@ B.panel = (function () {
     el[clave].textContent = valor;
   }
 
-  // Lista del ranking en la capa de fin; resalta el puntaje nuevo si entró.
-  function mostrarRanking(ranking) {
-    el.finRanking.replaceChildren();
-    if (!ranking) { el.finMensaje.textContent = ""; return; }
-    el.finMensaje.textContent = ranking.posicion >= 0 ? "¡Entraste al top! Puesto " + (ranking.posicion + 1) : "";
-    ranking.lista.forEach((puntos, i) => {
-      const fila = document.createElement("li");
-      if (i === ranking.posicion) fila.className = "nuevo";
-      const lugar = document.createElement("span");
-      lugar.textContent = i + 1 + ".";
-      const valor = document.createElement("span");
-      valor.textContent = puntos;
-      fila.append(lugar, valor);
-      el.finRanking.append(fila);
-    });
+  // Milisegundos → "m:ss" (redondea hacia arriba: muestra 0:00 solo cuando el tiempo se acabó).
+  function formatoTiempo(ms) {
+    const segundos = Math.ceil(ms / 1000);
+    return Math.floor(segundos / 60) + ":" + String(segundos % 60).padStart(2, "0");
+  }
+
+  // Capa de fin: modo jugado, motivo, puntaje y ranking de ese modo (resalta el puntaje nuevo).
+  function mostrarFin(estado, ranking) {
+    el.finTitulo.textContent = estado.motivoFin === "tiempo" ? "¡Se acabó el tiempo!" : "Fin de la partida";
+    el.finModo.textContent = B.modos[estado.modo].nombre(estado);
+    el.finPuntos.textContent = estado.puntos + " puntos";
+    el.finMensaje.textContent = ranking && ranking.posicion >= 0 ? "¡Entraste al top! Puesto " + (ranking.posicion + 1) : "";
+    B.vistaRanking.llenar(el.finRanking, ranking ? ranking.lista : [], ranking ? ranking.posicion : -1);
   }
 
   // ranking: resultado de B.ranking.agregar, disponible cuando la partida terminó.
   function actualizar(estado, ranking) {
     poner("puntos", estado.puntos);
-    poner("nivel", estado.nivel);
+    // Contrarreloj: "Tiempo" con cuenta regresiva. Clásico: "Nivel".
+    const contrarreloj = estado.tiempoRestante !== null;
+    poner("etiquetaNivel", contrarreloj ? "Tiempo" : "Nivel");
+    poner("nivel", contrarreloj ? formatoTiempo(estado.tiempoRestante) : estado.nivel);
     poner("lineas", estado.lineas);
 
     if (ultimo.fantasma !== estado.fantasma) {
@@ -61,8 +65,7 @@ B.panel = (function () {
     }
     if (ultimo.terminado !== estado.terminado) {
       ultimo.terminado = estado.terminado;
-      el.finPuntos.textContent = estado.puntos + " puntos";
-      mostrarRanking(estado.terminado ? ranking : null);
+      if (estado.terminado) mostrarFin(estado, ranking);
       el.capaFin.classList.toggle("oculta", !estado.terminado);
     }
   }

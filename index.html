@@ -4,6 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>Bloques</title>
+  <!-- PWA: manifiesto, color de la barra del sistema (main.js lo cambia según el tema) e ícono -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0b1424">
+  <link rel="icon" type="image/png" href="assets/icono-192.png">
+  <link rel="apple-touch-icon" href="assets/icono-192.png">
   <link rel="stylesheet" href="src/interfaz/estilos.css">
 </head>
 <body>
@@ -14,7 +19,7 @@
         <aside id="panel">
           <span class="etiqueta">Puntos</span>
           <span class="valor" id="valor-puntos">0</span>
-          <span class="etiqueta">Nivel</span>
+          <span class="etiqueta" id="etiqueta-nivel">Nivel</span>
           <span class="valor" id="valor-nivel">1</span>
           <span class="etiqueta">Líneas</span>
           <span class="valor" id="valor-lineas">0</span>
@@ -26,48 +31,112 @@
           </div>
         </aside>
 
+        <!-- Capas de la partida -->
         <div id="capa-pausa" class="capa oculta">
-          <p>Pausa</p>
+          <p class="titulo">Pausa</p>
           <button id="btn-continuar">Continuar</button>
-          <button id="btn-reiniciar-pausa">Reiniciar</button>
+          <button id="btn-reiniciar-pausa" class="secundario">Reiniciar</button>
+          <button id="btn-menu-pausa" class="secundario">Menú</button>
         </div>
 
         <div id="capa-fin" class="capa oculta">
-          <p>Fin de la partida</p>
+          <p class="titulo" id="fin-titulo">Fin de la partida</p>
+          <p class="tenue" id="fin-modo"></p>
           <p id="fin-puntos"></p>
           <p id="fin-mensaje"></p>
-          <ol id="fin-ranking"></ol>
-          <button id="btn-reiniciar">Jugar de nuevo</button>
+          <ol id="fin-ranking" class="ranking"></ol>
+          <div class="fila-botones">
+            <button id="btn-reiniciar">Jugar de nuevo</button>
+            <button id="btn-menu-fin" class="secundario">Menú</button>
+          </div>
+        </div>
+
+        <!-- Menú de inicio y sus pantallas (capas opacas sobre el juego; la app abre en "principal") -->
+        <div id="menu-principal" class="capa menu oculta">
+          <p class="titulo grande">Bloques</p>
+          <button data-iniciar="clasico">Clásico</button>
+          <button data-ir="duracion">Contrarreloj</button>
+          <button data-ir="rankings">Rankings</button>
+          <button data-ir="botones">Botones</button>
+          <button data-ir="tema">Tema</button>
+        </div>
+
+        <div id="menu-duracion" class="capa menu oculta">
+          <p class="titulo">Contrarreloj</p>
+          <p class="tenue">Elige la duración</p>
+          <div id="lista-duraciones" class="lista-botones"></div>
+          <button data-ir="principal" class="secundario">Volver</button>
+        </div>
+
+        <div id="menu-rankings" class="capa menu oculta">
+          <p class="titulo">Rankings</p>
+          <div id="rankings-columnas"></div>
+          <button data-ir="principal" class="secundario">Volver</button>
+        </div>
+
+        <div id="menu-tema" class="capa menu oculta">
+          <p class="titulo">Tema</p>
+          <div id="lista-temas" class="lista-botones"></div>
+          <button data-ir="principal" class="secundario">Volver</button>
+        </div>
+
+        <div id="menu-botones" class="capa menu oculta">
+          <p class="titulo">Botones</p>
+          <p class="tenue">Toca un botón de abajo y luego otro para intercambiar sus lugares.</p>
+          <button id="btn-restablecer" class="secundario">Restablecer</button>
+          <button id="btn-listo">Listo</button>
+        </div>
+
+        <div id="menu-confirmar" class="capa menu oculta">
+          <p class="titulo">¿Abandonar la partida?</p>
+          <button id="btn-abandonar">Abandonar</button>
+          <button id="btn-seguir" class="secundario">Cancelar</button>
         </div>
       </div>
     </main>
 
     <nav id="controles">
-      <button class="boton" data-control="caer" aria-label="Caída instantánea"></button>
+      <button class="boton" data-control="caer" aria-label="Bajar"></button>
       <button class="boton" data-control="izquierda" aria-label="Mover a la izquierda"></button>
       <button class="boton" data-control="derecha" aria-label="Mover a la derecha"></button>
       <button class="boton" data-control="girar" aria-label="Girar"></button>
-      <button class="boton" data-control="bajar" aria-label="Bajar"></button>
+      <button class="boton" data-control="bajar" aria-label="Caída instantánea"></button>
     </nav>
 
     <footer id="barra"></footer>
   </div>
 
-  <!-- Orden de carga: configuración → lógica → temas → interfaz → controles → main -->
+  <!-- Orden de carga: configuración → lógica y modos → almacenamiento → temas → interfaz → controles → main -->
   <script src="src/config.js"></script>
   <script src="src/logica/piezas.js"></script>
   <script src="src/logica/tablero.js"></script>
   <script src="src/logica/puntaje.js"></script>
+  <script src="src/modos/clasico.js"></script>
+  <script src="src/modos/contrarreloj.js"></script>
   <script src="src/logica/juego.js"></script>
+  <script src="src/almacenamiento/ajustes.js"></script>
   <script src="src/almacenamiento/ranking.js"></script>
   <script src="src/temas/azul.js"></script>
   <script src="src/temas/gris.js"></script>
   <script src="src/interfaz/iconos.js"></script>
   <script src="src/interfaz/dibujo.js"></script>
+  <script src="src/interfaz/rankings.js"></script>
   <script src="src/interfaz/panel.js"></script>
+  <script src="src/interfaz/menu.js"></script>
   <script src="src/controles/repeticion.js"></script>
   <script src="src/controles/botones.js"></script>
+  <script src="src/controles/distribucion.js"></script>
   <script src="src/controles/teclado.js"></script>
   <script src="src/main.js"></script>
+
+  <!-- PWA: registra el service worker (guarda el juego para usarlo sin internet).
+       No funciona al abrir con doble clic (file://); sí desde GitHub Pages o un servidor local. -->
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      });
+    }
+  </script>
 </body>
 </html>

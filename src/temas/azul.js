@@ -4,6 +4,7 @@ window.B = window.B || {};
 B.temas = B.temas || {};
 
 B.temas.azul = {
+  nombre: "Azul", // texto que aparece en el menú Tema
   colores: {
     fondo: "#0b1424",        // fondo de toda la pantalla
     fondoTablero: "#0d182b", // fondo dentro del tablero

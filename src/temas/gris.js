@@ -3,6 +3,7 @@ window.B = window.B || {};
 B.temas = B.temas || {};
 
 B.temas.gris = {
+  nombre: "Gris", // texto que aparece en el menú Tema
   colores: {
     fondo: "#a4a4a4",
     fondoTablero: "#a4a4a4",

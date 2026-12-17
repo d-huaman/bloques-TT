@@ -2,7 +2,9 @@
 window.B = window.B || {};
 
 (function () {
-  const tema = B.temas[B.config.tema] || B.temas.azul;
+  let claveTema = B.ajustes.leer("tema", B.config.tema);
+  if (!B.temas[claveTema]) claveTema = B.temas[B.config.tema] ? B.config.tema : "azul";
+  let tema = B.temas[claveTema];
 
   // Pasa los colores del tema a variables CSS (los usan panel, botones y capas).
   function aplicarTema(t) {
@@ -15,6 +17,16 @@ window.B = window.B || {};
     raiz.setProperty("--texto", c.texto);
     raiz.setProperty("--texto-tenue", c.textoTenue);
     raiz.setProperty("--barra", c.barra);
+    // Barra del sistema del navegador del mismo color que el fondo.
+    document.querySelector('meta[name="theme-color"]').setAttribute("content", c.fondo);
+  }
+
+  // Elige un tema (desde el menú), lo aplica y lo recuerda.
+  function elegirTema(clave) {
+    claveTema = clave;
+    tema = B.temas[clave];
+    aplicarTema(tema);
+    B.ajustes.guardar("tema", clave);
   }
 
   // Calcula el espacio libre y ajusta el tamaño del tablero.
@@ -33,15 +45,22 @@ window.B = window.B || {};
 
   let ranking = null; // resultado del ranking al terminar la partida (null mientras se juega)
 
-  function reiniciar() {
+  // Empieza una partida del modo elegido y cierra el menú.
+  function iniciar(modo, duracion) {
     ranking = null;
-    B.juego.nueva();
+    B.juego.nueva(modo, duracion);
+    B.menu.ocultar();
   }
 
-  // Conecta un botón de la interfaz. Le quita el foco para que Espacio o Enter no lo vuelvan a activar.
+  // Reinicia la partida actual con el mismo modo y duración.
+  function reiniciar() {
+    const e = B.juego.estado();
+    iniciar(e.modo, e.duracion);
+  }
+
+  // Conecta un botón de la interfaz por su id.
   function alPulsar(id, accion) {
-    const boton = document.getElementById(id);
-    boton.addEventListener("click", () => { accion(); boton.blur(); });
+    document.getElementById(id).addEventListener("click", accion);
   }
 
   // --- Inicio ---
@@ -51,13 +70,33 @@ window.B = window.B || {};
   ajustar();
   window.addEventListener("resize", ajustar);
 
-  B.controles.botones.conectar(document.getElementById("controles"), ejecutar);
-  B.controles.teclado.conectar(ejecutar, reiniciar, B.juego.alternarPausa);
+  const controles = document.getElementById("controles");
+  B.controles.distribucion.conectar(controles);
+  B.controles.botones.conectar(controles, ejecutar);
+  B.controles.teclado.conectar(ejecutar, reiniciar, B.juego.alternarPausa, () => !B.menu.abierto());
+
+  B.menu.preparar({
+    iniciar,
+    pausar: B.juego.pausar,
+    elegirTema,
+    temaActual: () => claveTema,
+    editarBotones: (activar) => (activar ? B.controles.distribucion.empezarEdicion() : B.controles.distribucion.terminarEdicion()),
+    restablecerBotones: B.controles.distribucion.restablecer,
+  });
+
   alPulsar("btn-reiniciar", reiniciar);
   alPulsar("btn-reiniciar-pausa", reiniciar);
   alPulsar("btn-continuar", B.juego.continuar);
   alPulsar("btn-pausa", B.juego.pausar);
-  alPulsar("btn-fantasma", B.juego.alternarFantasma);
+  alPulsar("btn-fantasma", () => B.ajustes.guardar("fantasma", B.juego.alternarFantasma()));
+  alPulsar("btn-menu-pausa", () => B.menu.mostrar("confirmar")); // pide confirmar antes de abandonar
+  alPulsar("btn-menu-fin", () => B.menu.mostrar("principal"));
+
+  // Tras pulsar un botón se le quita el foco: así Espacio o Enter no lo vuelven a activar.
+  document.addEventListener("click", (evento) => {
+    const boton = evento.target.closest("button");
+    if (boton) boton.blur();
+  });
 
   // Pausa automática al pasar la app a segundo plano.
   document.addEventListener("visibilitychange", () => { if (document.hidden) B.juego.pausar(); });
@@ -65,7 +104,10 @@ window.B = window.B || {};
   // Extras / easter eggs: una línea por extra, por ejemplo:
   // B.extras.nombreDelExtra.iniciar();
 
+  // La app abre en el menú; la partida de fondo queda en pausa hasta elegir un modo.
+  B.juego.ponerFantasma(B.ajustes.leer("fantasma", B.config.fantasma));
   B.juego.nueva();
+  B.menu.mostrar("principal");
 
   // --- Bucle del juego ---
   let anterior = performance.now();
@@ -74,7 +116,7 @@ window.B = window.B || {};
     anterior = ahora;
     B.juego.actualizar(ms);
     const estado = B.juego.estado();
-    // Al terminar, el puntaje se registra una sola vez en el ranking del modo.
+    // Al terminar, el puntaje se registra una sola vez en el ranking del modo y la duración.
     if (estado.terminado && !ranking) ranking = B.ranking.agregar(estado.modo, estado.puntos, estado.duracion);
     B.dibujo.dibujar(estado, tema);
     B.panel.actualizar(estado, ranking);
