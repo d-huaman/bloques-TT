@@ -55,6 +55,16 @@ B.dibujo = (function () {
     }));
 
     const p = estado.pieza;
+    if (p && estado.fantasma) {
+      // Pieza fantasma: donde caería. Se dibuja antes que la pieza real, que queda encima.
+      const yFantasma = B.tablero.filaDeCaida(estado.grilla, p.forma, p.x, p.y);
+      if (yFantasma !== p.y) {
+        p.forma.forEach((fila, fy) => fila.forEach((v, fx) => {
+          const y = yFantasma + fy;
+          if (v && y >= 0) tema.dibujarCelda(ctxT, (p.x + fx) * celda, y * celda, celda, "fantasma");
+        }));
+      }
+    }
     if (p) {
       p.forma.forEach((fila, fy) => fila.forEach((v, fx) => {
         const y = p.y + fy;

@@ -14,15 +14,29 @@
         <aside id="panel">
           <span class="etiqueta">Puntos</span>
           <span class="valor" id="valor-puntos">0</span>
+          <span class="etiqueta">Nivel</span>
+          <span class="valor" id="valor-nivel">1</span>
           <span class="etiqueta">Líneas</span>
           <span class="valor" id="valor-lineas">0</span>
           <span class="etiqueta">Sig.</span>
           <canvas id="siguiente"></canvas>
+          <div id="panel-botones">
+            <button id="btn-fantasma" class="interruptor" aria-pressed="true">Fantasma</button>
+            <button id="btn-pausa" class="interruptor">Pausa</button>
+          </div>
         </aside>
+
+        <div id="capa-pausa" class="capa oculta">
+          <p>Pausa</p>
+          <button id="btn-continuar">Continuar</button>
+          <button id="btn-reiniciar-pausa">Reiniciar</button>
+        </div>
 
         <div id="capa-fin" class="capa oculta">
           <p>Fin de la partida</p>
           <p id="fin-puntos"></p>
+          <p id="fin-mensaje"></p>
+          <ol id="fin-ranking"></ol>
           <button id="btn-reiniciar">Jugar de nuevo</button>
         </div>
       </div>
@@ -45,6 +59,7 @@
   <script src="src/logica/tablero.js"></script>
   <script src="src/logica/puntaje.js"></script>
   <script src="src/logica/juego.js"></script>
+  <script src="src/almacenamiento/ranking.js"></script>
   <script src="src/temas/azul.js"></script>
   <script src="src/temas/gris.js"></script>
   <script src="src/interfaz/iconos.js"></script>

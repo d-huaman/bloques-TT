@@ -31,8 +31,17 @@ window.B = window.B || {};
 
   const ejecutar = (accion) => B.juego.ejecutar(accion);
 
+  let ranking = null; // resultado del ranking al terminar la partida (null mientras se juega)
+
   function reiniciar() {
+    ranking = null;
     B.juego.nueva();
+  }
+
+  // Conecta un botón de la interfaz. Le quita el foco para que Espacio o Enter no lo vuelvan a activar.
+  function alPulsar(id, accion) {
+    const boton = document.getElementById(id);
+    boton.addEventListener("click", () => { accion(); boton.blur(); });
   }
 
   // --- Inicio ---
@@ -43,8 +52,15 @@ window.B = window.B || {};
   window.addEventListener("resize", ajustar);
 
   B.controles.botones.conectar(document.getElementById("controles"), ejecutar);
-  B.controles.teclado.conectar(ejecutar, reiniciar);
-  document.getElementById("btn-reiniciar").addEventListener("click", reiniciar);
+  B.controles.teclado.conectar(ejecutar, reiniciar, B.juego.alternarPausa);
+  alPulsar("btn-reiniciar", reiniciar);
+  alPulsar("btn-reiniciar-pausa", reiniciar);
+  alPulsar("btn-continuar", B.juego.continuar);
+  alPulsar("btn-pausa", B.juego.pausar);
+  alPulsar("btn-fantasma", B.juego.alternarFantasma);
+
+  // Pausa automática al pasar la app a segundo plano.
+  document.addEventListener("visibilitychange", () => { if (document.hidden) B.juego.pausar(); });
 
   // Extras / easter eggs: una línea por extra, por ejemplo:
   // B.extras.nombreDelExtra.iniciar();
@@ -58,8 +74,10 @@ window.B = window.B || {};
     anterior = ahora;
     B.juego.actualizar(ms);
     const estado = B.juego.estado();
+    // Al terminar, el puntaje se registra una sola vez en el ranking del modo.
+    if (estado.terminado && !ranking) ranking = B.ranking.agregar(estado.modo, estado.puntos, estado.duracion);
     B.dibujo.dibujar(estado, tema);
-    B.panel.actualizar(estado);
+    B.panel.actualizar(estado, ranking);
     requestAnimationFrame(cuadro);
   }
   requestAnimationFrame(cuadro);

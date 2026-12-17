@@ -13,9 +13,13 @@ B.controles.teclado = (function () {
   };
   const presionadas = new Map(); // código de tecla → función para detener
 
-  function conectar(ejecutar, reiniciar) {
+  function conectar(ejecutar, reiniciar, pausar) {
     window.addEventListener("keydown", (evento) => {
       if (evento.code === "Enter") { reiniciar(); return; }
+      if (evento.code === "KeyP" || evento.code === "Escape") {
+        if (!evento.repeat) pausar();
+        return;
+      }
       const accion = TECLAS[evento.code];
       if (!accion) return;
       evento.preventDefault();

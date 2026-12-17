@@ -21,6 +21,12 @@ B.tablero = (function () {
     return true;
   }
 
+  // Fila (y) donde quedaría la pieza si cayera en vertical hasta chocar.
+  function filaDeCaida(grilla, forma, x, y) {
+    while (cabe(grilla, forma, x, y + 1)) y++;
+    return y;
+  }
+
   // Fija la pieza en la grilla. Devuelve false si quedó alguna celda por encima del tablero.
   function fijar(grilla, pieza) {
     let dentro = true;
@@ -48,5 +54,5 @@ B.tablero = (function () {
     return borradas;
   }
 
-  return { crear, cabe, fijar, borrarLineas };
+  return { crear, cabe, filaDeCaida, fijar, borrarLineas };
 })();
